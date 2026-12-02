@@ -61,7 +61,8 @@ class Supervisor:
                  token_url: Optional[str] = None, presence_url: Optional[str] = None,
                  register_url: Optional[str] = None, delivery_pubkey: Optional[str] = None,
                  control_pubkey: Optional[str] = None, flows_url: Optional[str] = None,
-                 gateway_url: Optional[str] = None, integrations_url: Optional[str] = None):
+                 gateway_url: Optional[str] = None, integrations_url: Optional[str] = None,
+                 delivery_url: Optional[str] = None):
         self.jar_dir = jar_dir
         self.java_bin = java_bin
         self.baked_jar = baked_jar or os.environ.get("SIMPLIT_BOARD_JAR")
@@ -78,6 +79,7 @@ class Supervisor:
         self.flows_url = flows_url
         self.gateway_url = gateway_url
         self.integrations_url = integrations_url
+        self.delivery_url = delivery_url
         # The build/delivery trust anchor the agent resolved (pinned in-band at enrollment). We hand this to the
         # Java board so it verifies its OWN future pushes against the SAME key — the agent only does the first one.
         self.delivery_pubkey = delivery_pubkey
@@ -225,6 +227,11 @@ class Supervisor:
             env.setdefault("SIMPLIT_GATEWAY_URL", self.gateway_url)
         if self.integrations_url:
             env.setdefault("SIMPLIT_INTEGRATIONS_URL", self.integrations_url)
+        # Where the board ASKS for its tools (images, rule sets, tarballs), which then arrive over presence —
+        # so the appliance reaches no registry, rules server or code host, only our own domain. The board can
+        # derive this from the presence URL itself; naming it keeps the two in step when either is pinned.
+        if self.delivery_url:
+            env.setdefault("SIMPLIT_DELIVERY_URL", self.delivery_url)
         env.setdefault("SIMPLIT_ORG_ID", os.environ.get("SIMPLIT_ORG", "simplit"))
         # Hand the board its trust anchor so IT verifies future pushes (it owns presence after this install). Use
         # the anchor the agent resolved (pinned in-band at enrollment) FIRST — not just the environment — or a
